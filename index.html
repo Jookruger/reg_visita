@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Informe Técnico">
+<meta name="theme-color" content="#1f3a68">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icono.png">
+<title>Informe Técnico · Convenio INDAP–GORE Los Ríos</title>
+<style>
+  :root{--navy:#1f3a68;--ink:#1d2433;--mut:#5b6678;--soft:#f3f6fa;--line:#d5dbe4;--ok:#1d7a46;--warn:#b26b00;--err:#b42318}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:#eef2f7;
+       padding:0 0 calc(40px + env(safe-area-inset-bottom))}
+  .wrap{max-width:760px;margin:0 auto;padding:0 14px}
+  .head{background:#fff;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;border-bottom:1px solid var(--line)}
+  .head img{display:block;width:100%;max-width:760px;margin:0 auto}
+  h1{font-size:20px;color:var(--navy);text-align:center;margin:16px 0 4px}
+  .sub{text-align:center;color:var(--mut);font-size:13px;margin:0 0 10px}
+  #pend{display:none;margin:10px 0;padding:10px 12px;border-radius:10px;background:#fff4e5;color:var(--warn);font-size:14px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0}
+  .card h2{font-size:14px;color:var(--navy);margin:0 0 10px;text-transform:uppercase;letter-spacing:.5px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}
+  .full{grid-column:1/-1}
+  label{display:block;font-size:12.5px;color:var(--mut);margin-bottom:4px}
+  input,select,textarea{width:100%;font:inherit;font-size:16px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--soft);color:var(--ink)}
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--navy);background:#fff}
+  textarea{min-height:190px;resize:vertical;line-height:1.45}
+  .req label::after{content:" *";color:var(--err)}
+  .bad{border-color:var(--err)!important;background:#fff5f4!important}
+  button{font:inherit}
+  .btn{display:block;width:100%;padding:14px;border-radius:12px;border:0;background:var(--navy);color:#fff;font-size:17px;font-weight:700}
+  .btn:active{transform:scale(.99)}
+  .btn[disabled]{opacity:.6}
+  .btn2{padding:10px 12px;border-radius:10px;border:1px solid var(--navy);background:#fff;color:var(--navy);font-weight:600;font-size:14px}
+  .gps{display:flex;gap:10px;align-items:center;margin-top:10px;flex-wrap:wrap}
+  .gps .info{font-size:13px;color:var(--mut)}
+  .ok{color:var(--ok);font-weight:700}.wn{color:var(--warn);font-weight:700}
+  .sigs{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .sig canvas{display:block;width:100%;height:170px;background:#fff;border:1px dashed #9aa5b5;border-radius:10px;touch-action:none}
+  .sig .bar{display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-size:13px;color:var(--mut)}
+  .sig .bar button{border:0;background:none;color:var(--navy);font-weight:600;padding:4px}
+  #msg{text-align:center;font-size:14px;min-height:20px;margin:10px 0;color:var(--mut)}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+  @media (max-width:560px){.grid,.sigs{grid-template-columns:1fr}}
+  footer{text-align:center;color:#8a93a3;font-size:11px;margin-top:18px}
+</style>
+</head>
+<body>
+<div class="head"><img src="cabecera.jpg" alt="CORE Los Ríos · Gobierno Regional de Los Ríos · Gobierno de Chile"></div>
+<div class="wrap">
+  <h1>INFORME TÉCNICO</h1>
+  <p class="sub">Convenio INDAP–GORE Los Ríos</p>
+  <div id="pend"></div>
+
+  <form id="f" autocomplete="off" novalidate>
+    <div class="card">
+      <h2>Datos de la visita</h2>
+      <div class="grid">
+        <div class="req"><label for="fecha">Fecha</label><input type="date" id="fecha" required></div>
+        <div class="req"><label for="funcionario">Nombre del Funcionario</label><input id="funcionario" required></div>
+        <div class="req full"><label for="objetivo_visita">Objetivo de la visita</label><input id="objetivo_visita" required></div>
+        <div><label for="agencia_area">Agencia de Área</label>
+          <select id="agencia_area"><option value="">Seleccionar…</option>
+            <option>Valdivia</option><option>Mariquina</option><option>Lanco</option><option>Panguipulli</option>
+            <option>Paillaco</option><option>La Unión</option><option>Río Bueno</option><option>Futrono</option></select></div>
+        <div><label for="consultor_asesor">Nombre Consultor Asesor</label><input id="consultor_asesor"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Agricultor</h2>
+      <div class="grid">
+        <div class="req full"><label for="nombre_agricultor">Nombre del Agricultor</label><input id="nombre_agricultor" required></div>
+        <div class="req"><label for="rut">RUT</label><input id="rut" inputmode="text" placeholder="12.345.678-9" required></div>
+        <div><label for="telefono">Teléfono</label><input id="telefono" type="tel" inputmode="tel" placeholder="+56 9 …"></div>
+        <div class="full"><label for="direccion">Dirección</label><input id="direccion"></div>
+        <div><label for="comuna">Comuna</label>
+          <select id="comuna"><option value="">Seleccionar…</option>
+            <option>Valdivia</option><option>Corral</option><option>Lanco</option><option>Los Lagos</option><option>Máfil</option>
+            <option>Mariquina</option><option>Paillaco</option><option>Panguipulli</option><option>La Unión</option>
+            <option>Futrono</option><option>Lago Ranco</option><option>Río Bueno</option></select></div>
+      </div>
+      <div class="grid" style="margin-top:10px">
+        <div><label for="geo_este">Georreferenciación · Este</label><input id="geo_este" inputmode="numeric"></div>
+        <div><label for="geo_norte">Georreferenciación · Norte</label><input id="geo_norte" inputmode="numeric"></div>
+      </div>
+      <div class="gps"><button type="button" class="btn2" id="gpsBtn">📍 Tomar coordenadas</button><span class="info" id="gpsInfo">UTM WGS84 huso 18 Sur</span></div>
+    </div>
+
+    <div class="card">
+      <h2>Observaciones, Recomendaciones y/o Conclusiones</h2>
+      <textarea id="observaciones"></textarea>
+    </div>
+
+    <div class="card">
+      <h2>Firmas</h2>
+      <div class="sigs">
+        <div class="sig"><canvas id="sigA"></canvas><div class="bar"><span>Firma del Agricultor</span><button type="button" data-clear="sigA">Borrar</button></div></div>
+        <div class="sig"><canvas id="sigF"></canvas><div class="bar"><span>Firma del Funcionario</span><button type="button" data-clear="sigF">Borrar</button></div></div>
+      </div>
+    </div>
+
+    <div id="msg"></div>
+    <button type="submit" class="btn" id="go">Generar PDF y compartir</button>
+    <div class="row2"><button type="button" class="btn2" id="nuevo">Nuevo informe</button><button type="button" class="btn2" id="otraVez" disabled>Compartir de nuevo</button></div>
+  </form>
+  <footer>Funciona sin señal: si no hay internet, el respaldo queda en cola y se envía solo al recuperar conexión.</footer>
+</div>
+
+<script src="jspdf.umd.min.js"></script>
+<script>
+/* ===== CONFIGURACIÓN: pega aquí la URL de la aplicación web de Apps Script ===== */
+const RESPALDO_URL = "";
+/* ============================================================================== */
+
+const $ = id => document.getElementById(id);
+const CAMPOS = ["fecha","funcionario","objetivo_visita","agencia_area","consultor_asesor","nombre_agricultor","rut",
+                "telefono","direccion","comuna","geo_este","geo_norte","observaciones"];
+let geo = null, ultimoPDF = null;
+
+/* ---------- utilidades ---------- */
+const hoy = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0,10); };
+const ls = { get(k,d){ try{ return JSON.parse(localStorage.getItem(k)) ?? d }catch(e){ return d } },
+             set(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)) }catch(e){} } };
+function msg(t, color){ $("msg").textContent = t; $("msg").style.color = color || "var(--mut)"; }
+function rutValido(r){
+  r = r.replace(/[^0-9kK]/g, "").toUpperCase(); if (r.length < 2) return false;
+  const cuerpo = r.slice(0,-1), dv = r.slice(-1); let s = 0, m = 2;
+  for (let i = cuerpo.length - 1; i >= 0; i--){ s += +cuerpo[i] * m; m = m === 7 ? 2 : m + 1; }
+  const e = 11 - (s % 11); return dv === (e === 11 ? "0" : e === 10 ? "K" : String(e));
+}
+function rutFormato(r){
+  r = r.replace(/[^0-9kK]/g, "").toUpperCase(); if (r.length < 2) return r;
+  return r.slice(0,-1).replace(/\B(?=(\d{3})+(?!\d))/g, ".") + "-" + r.slice(-1);
+}
+$("rut").addEventListener("blur", e => { e.target.value = rutFormato(e.target.value); });
+
+/* ---------- inicio ---------- */
+$("fecha").value = hoy();
+$("funcionario").value = ls.get("funcionario", "");
+$("agencia_area").value = ls.get("agencia", "");
+
+/* ---------- GPS → UTM ---------- */
+function toUTM(lat, lon, zone){
+  const a=6378137, f=1/298.257223563, k0=0.9996, e2=f*(2-f), ep2=e2/(1-e2);
+  const r=Math.PI/180, phi=lat*r, lam=lon*r, lam0=((zone-1)*6-180+3)*r;
+  const N=a/Math.sqrt(1-e2*Math.sin(phi)**2), T=Math.tan(phi)**2, C=ep2*Math.cos(phi)**2, A=Math.cos(phi)*(lam-lam0);
+  const e4=e2*e2, e6=e4*e2;
+  const M=a*((1-e2/4-3*e4/64-5*e6/256)*phi-(3*e2/8+3*e4/32+45*e6/1024)*Math.sin(2*phi)
+          +(15*e4/256+45*e6/1024)*Math.sin(4*phi)-(35*e6/3072)*Math.sin(6*phi));
+  const x=k0*N*(A+(1-T+C)*A**3/6+(5-18*T+T*T+72*C-58*ep2)*A**5/120)+500000;
+  let y=k0*(M+N*Math.tan(phi)*(A*A/2+(5-T+9*C+4*C*C)*A**4/24+(61-58*T+T*T+600*C-330*ep2)*A**6/720));
+  if (lat < 0) y += 10000000;
+  return { x: Math.round(x), y: Math.round(y) };
+}
+$("gpsBtn").onclick = () => {
+  if (!navigator.geolocation){ $("gpsInfo").textContent = "Este navegador no tiene GPS"; return; }
+  const b = $("gpsBtn"); b.disabled = true; b.textContent = "Buscando señal…";
+  let best = null, w = null;
+  const fin = (t) => { if (w !== null) navigator.geolocation.clearWatch(w); w = null; b.disabled = false; b.textContent = "📍 Volver a medir"; if (t) $("gpsInfo").textContent = t; };
+  w = navigator.geolocation.watchPosition(p => {
+    if (!best || p.coords.accuracy < best.coords.accuracy){
+      best = p; const {latitude:la, longitude:lo, accuracy:ac} = p.coords; const u = toUTM(la, lo, 18);
+      $("geo_este").value = u.x; $("geo_norte").value = u.y;
+      geo = { lat: +la.toFixed(6), lon: +lo.toFixed(6), precision_m: Math.round(ac) };
+      $("gpsInfo").innerHTML = `Huso 18S · precisión <span class="${ac<=15?'ok':'wn'}">± ${Math.round(ac)} m</span>`;
+    }
+    if (best.coords.accuracy <= 5) fin();
+  }, e => fin(e.code === 1 ? "Permite el acceso a la ubicación en Ajustes" : "Sin señal GPS, intenta al aire libre"),
+  { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 });
+  setTimeout(() => { if (w !== null) fin(best ? null : "Sin señal GPS, intenta de nuevo"); }, 15000);
+};
+
+/* ---------- firmas con el dedo o lápiz ---------- */
+const firmas = {};
+function pad(id){
+  const cv = $(id), ctx = cv.getContext("2d"); let dibujando = false, vacia = true, last = null;
+  function ajustar(){
+    const r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1, img = vacia ? null : cv.toDataURL();
+    cv.width = r.width * dpr; cv.height = r.height * dpr; ctx.setTransform(dpr,0,0,dpr,0,0);
+    ctx.lineWidth = 2.2; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.strokeStyle = "#0b1f4a";
+    if (img){ const i = new Image(); i.onload = () => ctx.drawImage(i, 0, 0, r.width, r.height); i.src = img; }
+  }
+  const pos = e => { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+  cv.addEventListener("pointerdown", e => { dibujando = true; vacia = false; last = pos(e); cv.setPointerCapture(e.pointerId); ctx.beginPath(); ctx.arc(last.x, last.y, 1, 0, 6.3); ctx.fillStyle = "#0b1f4a"; ctx.fill(); });
+  cv.addEventListener("pointermove", e => { if (!dibujando) return; const p = pos(e); ctx.beginPath(); ctx.moveTo(last.x, last.y); ctx.lineTo(p.x, p.y); ctx.stroke(); last = p; });
+  ["pointerup","pointercancel","pointerleave"].forEach(t => cv.addEventListener(t, () => dibujando = false));
+  window.addEventListener("resize", ajustar); ajustar();
+  firmas[id] = { vacia: () => vacia, png: () => cv.toDataURL("image/png"), borrar(){ ctx.clearRect(0,0,cv.width,cv.height); vacia = true; }, cv };
+}
+pad("sigA"); pad("sigF");
+document.querySelectorAll("[data-clear]").forEach(b => b.onclick = () => firmas[b.dataset.clear].borrar());
+
+/* ---------- PDF ---------- */
+let cabecera = null;
+fetch("cabecera.jpg").then(r => r.blob()).then(b => new Promise(ok => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.readAsDataURL(b); })).then(d => cabecera = d).catch(()=>{});
+
+function recortarFirma(f){
+  // recorta el espacio en blanco para que la firma quede centrada en el PDF
+  const cv = f.cv, ctx = cv.getContext("2d"), {width:w, height:h} = cv, d = ctx.getImageData(0,0,w,h).data;
+  let x0=w, y0=h, x1=0, y1=0;
+  for (let y=0; y<h; y++) for (let x=0; x<w; x++) if (d[(y*w+x)*4+3] > 0){ if(x<x0)x0=x; if(x>x1)x1=x; if(y<y0)y0=y; if(y>y1)y1=y; }
+  if (x1 <= x0) return null;
+  const pad = 8, c = document.createElement("canvas"); c.width = x1-x0+pad*2; c.height = y1-y0+pad*2;
+  c.getContext("2d").drawImage(cv, x0-pad, y0-pad, c.width, c.height, 0, 0, c.width, c.height);
+  return { url: c.toDataURL("image/png"), ar: c.width / c.height };
+}
+
+function generarPDF(d){
+  const { jsPDF } = window.jspdf, doc = new jsPDF({ unit: "pt", format: "a4" });
+  const W = 595.28, M = 42, R = W - M, navy = [31,58,104], grey = [51,51,51], line = [154,165,181], fill = [243,246,250];
+  let y = 30;
+  if (cabecera){ const hh = (R-M) * 181/1200; doc.addImage(cabecera, "JPEG", M, y, R-M, hh); y += hh; }
+  y += 32;
+  doc.setFont("helvetica","bold"); doc.setFontSize(18); doc.setTextColor(...navy); doc.text("INFORME TÉCNICO", W/2, y, { align: "center" });
+  doc.setDrawColor(...navy); doc.setLineWidth(1.2); doc.line(W/2-80, y+8, W/2+80, y+8);
+  const fechaTxt = d.fecha ? d.fecha.split("-").reverse().join("-") : "";
+  campoLinea("Fecha", fechaTxt, R-125, y-2, R);
+  function campoLinea(lab, val, x, yy, xEnd){
+    doc.setFont("helvetica","normal"); doc.setFontSize(9.5); doc.setTextColor(...grey); doc.text(lab, x, yy);
+    const x2 = x + doc.getTextWidth(lab) + 4;
+    doc.setFillColor(...fill); doc.rect(x2, yy-11, xEnd-x2, 14, "F");
+    doc.setDrawColor(...line); doc.setLineWidth(.6); doc.line(x2, yy+3, xEnd, yy+3);
+    doc.setTextColor(0,0,0);
+    let v = String(val || ""), fs = 10; doc.setFontSize(fs);
+    while (fs > 6.5 && doc.getTextWidth(v) > xEnd-x2-6){ fs -= .5; doc.setFontSize(fs); }
+    while (v && doc.getTextWidth(v) > xEnd-x2-6) v = v.slice(0,-1);
+    doc.text(v, x2+3, yy); return x2;
+  }
+  const filas = [
+    [["1. Nombre del Agricultor", d.nombre_agricultor, 0], ["2. RUT", d.rut, 95]],
+    [["3. Dirección", d.direccion, 0], ["4. Comuna", d.comuna, 72], ["5. UTM E", d.geo_este, 50], ["N", d.geo_norte, 56]],
+    [["6. Teléfono", d.telefono, 95], ["7. Agencia de Área", d.agencia_area, 0]],
+    [["8. Consultor Asesor", d.consultor_asesor, 0], ["9. Funcionario", d.funcionario, 0]],
+    [["10. Objetivo de la visita", d.objetivo_visita, 0]],
+  ];
+  y += 36; doc.setFontSize(9.5);
+  for (const fila of filas){
+    doc.setFont("helvetica","normal"); doc.setFontSize(9.5);
+    const labw = fila.reduce((s,[t]) => s + doc.getTextWidth(t) + 4, 0), fijo = fila.reduce((s,[,,w]) => s + w, 0);
+    const nflex = fila.filter(([,,w]) => !w).length, flex = (R-M-labw-fijo-10*(fila.length-1)) / Math.max(nflex,1);
+    let x = M;
+    for (const [t,v,w] of fila){ doc.setFontSize(9.5); const ancho = doc.getTextWidth(t) + 4 + (w || flex); campoLinea(t, v, x, y, x+ancho); x += ancho + 10; }
+    y += 21;
+  }
+  doc.setFont("helvetica","bold"); doc.setFontSize(10); doc.setTextColor(...navy);
+  doc.text("11. Observaciones, Recomendaciones y/o Conclusiones", M, y);
+  const top = y + 8, bottom = 842 - 118;
+  doc.setFillColor(...fill); doc.setDrawColor(...line); doc.setLineWidth(.6); doc.roundedRect(M, top, R-M, bottom-top, 4, 4, "FD");
+  doc.setFont("helvetica","normal"); doc.setFontSize(10); doc.setTextColor(0,0,0);
+  let lineas = doc.splitTextToSize(d.observaciones || "", R-M-20), maxL = Math.floor((bottom-top-16)/13);
+  if (lineas.length > maxL){ lineas = lineas.slice(0, maxL); lineas[maxL-1] += " […]"; }
+  doc.text(lineas, M+10, top+18, { lineHeightFactor: 1.3 });
+  const sw = 200, sy = 842 - 55;
+  [["Firma del Agricultor", "sigA", M+20], ["Firma del Funcionario", "sigF", R-20-sw]].forEach(([t, id, x]) => {
+    const f = firmas[id];
+    if (!f.vacia()){ const r = recortarFirma(f); if (r){ let h = 46, w = h * r.ar; if (w > sw){ w = sw; h = w / r.ar; } doc.addImage(r.url, "PNG", x + (sw-w)/2, sy - h - 2, w, h); } }
+    doc.setDrawColor(...grey); doc.setLineWidth(.8); doc.line(x, sy, x+sw, sy);
+    doc.setFontSize(10); doc.setTextColor(...grey); doc.text(t, x+sw/2, sy+14, { align: "center" });
+  });
+  if (geo){ doc.setFontSize(7); doc.setTextColor(...line); doc.text(`GPS: ${geo.lat}, ${geo.lon} (± ${geo.precision_m} m) · UTM WGS84 huso 18S`, W/2, 842-20, { align: "center" }); }
+  return doc;
+}
+
+/* ---------- respaldo con cola sin conexión ---------- */
+function cola(){ return ls.get("cola", []); }
+function actualizarAviso(){
+  const n = cola().length, el = $("pend");
+  el.style.display = n ? "block" : "none";
+  el.textContent = n ? `${n} informe(s) pendiente(s) de respaldo. Se enviarán solos al haber conexión.` : "";
+}
+async function enviar(item){
+  await fetch(RESPALDO_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(item) });
+}
+async function vaciarCola(){
+  if (!RESPALDO_URL || !navigator.onLine) return actualizarAviso();
+  let q = cola(), quedan = [];
+  for (const it of q){ try { await enviar(it); } catch(e){ quedan.push(it); } }
+  try { ls.set("cola", quedan); } catch(e){}
+  actualizarAviso();
+}
+window.addEventListener("online", vaciarCola); vaciarCola();
+
+/* ---------- enviar formulario ---------- */
+function validar(){
+  let ok = true;
+  document.querySelectorAll(".req input").forEach(i => { const bad = !i.value.trim(); i.classList.toggle("bad", bad); if (bad) ok = false; });
+  if ($("rut").value && !rutValido($("rut").value)){ $("rut").classList.add("bad"); msg("El RUT no es válido, revisa el dígito verificador", "var(--err)"); return false; }
+  if (!ok){ msg("Faltan campos obligatorios", "var(--err)"); return false; }
+  if (firmas.sigA.vacia() || firmas.sigF.vacia()){ msg("Faltan las firmas", "var(--err)"); return false; }
+  return true;
+}
+async function compartir(){
+  const { blob, nombre } = ultimoPDF, file = new File([blob], nombre, { type: "application/pdf" });
+  if (navigator.canShare && navigator.canShare({ files: [file] })){
+    try { await navigator.share({ files: [file], title: nombre }); return; } catch(e){ if (e.name === "AbortError") return; }
+  }
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = nombre; a.click();
+}
+$("f").addEventListener("submit", async e => {
+  e.preventDefault(); if (!validar()) return;
+  const d = {}; CAMPOS.forEach(k => d[k] = $(k).value.trim());
+  ls.set("funcionario", d.funcionario); ls.set("agencia", d.agencia_area);
+  const doc = generarPDF(d), blob = doc.output("blob");
+  const nombre = `Informe Tecnico ${d.fecha} ${d.rut.replace(/\./g,"")} ${d.comuna || ""}`.trim().replace(/\s+/g," ") + ".pdf";
+  ultimoPDF = { blob, nombre }; $("otraVez").disabled = false;
+  if (RESPALDO_URL){
+    const item = { ...d, lat: geo?.lat ?? "", lon: geo?.lon ?? "", precision_m: geo?.precision_m ?? "", archivo: nombre, id: Date.now().toString(36) + Math.random().toString(36).slice(2,8),
+                   pdf: doc.output("datauristring").split(",")[1], enviado: new Date().toISOString() };
+    try { ls.set("cola", [...cola(), item]); } catch(err){ msg("Sin espacio para la cola de respaldo", "var(--warn)"); }
+    vaciarCola();
+  }
+  msg("PDF listo ✔", "var(--ok)");
+  await compartir();
+});
+$("otraVez").onclick = () => ultimoPDF && compartir();
+$("nuevo").onclick = () => {
+  if (!confirmarNuevo()) return;
+  CAMPOS.forEach(k => { if (!["funcionario","agencia_area"].includes(k)) $(k).value = ""; });
+  $("fecha").value = hoy(); geo = null; $("gpsInfo").textContent = "UTM WGS84 huso 18 Sur"; $("gpsBtn").textContent = "📍 Tomar coordenadas";
+  firmas.sigA.borrar(); firmas.sigF.borrar(); ultimoPDF = null; $("otraVez").disabled = true; msg(""); window.scrollTo(0,0);
+};
+function confirmarNuevo(){ return ultimoPDF || !$("nombre_agricultor").value || window.confirm("¿Borrar el informe actual sin generarlo?"); }
+
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>
