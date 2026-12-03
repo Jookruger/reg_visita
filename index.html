@@ -35,6 +35,9 @@
   .btn:active{transform:scale(.99)}
   .btn[disabled]{opacity:.6}
   .btn2{padding:10px 12px;border-radius:10px;border:1px solid var(--navy);background:#fff;color:var(--navy);font-weight:600;font-size:14px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+  .chips button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 12px;font-size:13.5px;color:var(--navy)}
+  .chips button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
   .gps{display:flex;gap:10px;align-items:center;margin-top:10px;flex-wrap:wrap}
   .gps .info{font-size:13px;color:var(--mut)}
   .ok{color:var(--ok);font-weight:700}.wn{color:var(--warn);font-weight:700}
@@ -60,13 +63,16 @@
       <h2>Datos de la visita</h2>
       <div class="grid">
         <div class="req"><label for="fecha">Fecha</label><input type="date" id="fecha" required></div>
-        <div class="req"><label for="funcionario">Nombre del Funcionario</label><input id="funcionario" required></div>
+        <div class="req"><label for="funcionario">Nombre del Funcionario</label>
+          <select id="funcionario" required><option value="">Seleccionar…</option>
+            <option>Jorge Oyarce Kruger</option><option>Christian Barrón</option><option>Juan Fajardo</option><option>Rigoberto Delgado</option></select></div>
         <div class="req full"><label for="objetivo_visita">Objetivo de la visita</label><input id="objetivo_visita" required></div>
         <div><label for="agencia_area">Agencia de Área</label>
           <select id="agencia_area"><option value="">Seleccionar…</option>
             <option>Valdivia</option><option>Mariquina</option><option>Lanco</option><option>Panguipulli</option>
             <option>Paillaco</option><option>La Unión</option><option>Río Bueno</option><option>Futrono</option></select></div>
-        <div><label for="consultor_asesor">Nombre Consultor Asesor</label><input id="consultor_asesor"></div>
+        <div class="full"><label for="consultor_asesor">Consultor Asesor u otros presentes</label><input id="consultor_asesor" placeholder="Nombre del consultor y/o colegas presentes">
+          <div class="chips" id="chips"></div></div>
       </div>
     </div>
 
@@ -142,6 +148,27 @@ $("rut").addEventListener("blur", e => { e.target.value = rutFormato(e.target.va
 $("fecha").value = hoy();
 $("funcionario").value = ls.get("funcionario", "");
 $("agencia_area").value = ls.get("agencia", "");
+
+/* ---------- colegas presentes ---------- */
+const EQUIPO = ["Jorge Oyarce Kruger", "Christian Barrón", "Juan Fajardo", "Rigoberto Delgado"];
+function nombresEn(v){ return v.split(",").map(x => x.trim()).filter(Boolean); }
+function pintarChips(){
+  const cont = $("chips"), actual = nombresEn($("consultor_asesor").value);
+  cont.innerHTML = "";
+  EQUIPO.filter(n => n !== $("funcionario").value).forEach(n => {
+    const b = document.createElement("button"); b.type = "button"; b.textContent = "+ " + n.split(" ")[0];
+    if (actual.includes(n)){ b.classList.add("on"); b.textContent = "✓ " + n.split(" ")[0]; }
+    b.onclick = () => {
+      let l = nombresEn($("consultor_asesor").value);
+      l = l.includes(n) ? l.filter(x => x !== n) : [...l, n];
+      $("consultor_asesor").value = l.join(", "); pintarChips();
+    };
+    cont.appendChild(b);
+  });
+}
+$("funcionario").addEventListener("change", pintarChips);
+$("consultor_asesor").addEventListener("input", pintarChips);
+pintarChips();
 
 /* ---------- GPS → UTM ---------- */
 function toUTM(lat, lon, zone){
@@ -234,7 +261,7 @@ function generarPDF(d){
     [["1. Nombre del Agricultor", d.nombre_agricultor, 0], ["2. RUT", d.rut, 95]],
     [["3. Dirección", d.direccion, 0], ["4. Comuna", d.comuna, 72], ["5. UTM E", d.geo_este, 50], ["N", d.geo_norte, 56]],
     [["6. Teléfono", d.telefono, 95], ["7. Agencia de Área", d.agencia_area, 0]],
-    [["8. Consultor Asesor", d.consultor_asesor, 0], ["9. Funcionario", d.funcionario, 0]],
+    [["8. Consultor / presentes", d.consultor_asesor, 0], ["9. Funcionario", d.funcionario, 0]],
     [["10. Objetivo de la visita", d.objetivo_visita, 0]],
   ];
   y += 36; doc.setFontSize(9.5);
@@ -287,7 +314,7 @@ window.addEventListener("online", vaciarCola); vaciarCola();
 /* ---------- enviar formulario ---------- */
 function validar(){
   let ok = true;
-  document.querySelectorAll(".req input").forEach(i => { const bad = !i.value.trim(); i.classList.toggle("bad", bad); if (bad) ok = false; });
+  document.querySelectorAll(".req input, .req select").forEach(i => { const bad = !i.value.trim(); i.classList.toggle("bad", bad); if (bad) ok = false; });
   if ($("rut").value && !rutValido($("rut").value)){ $("rut").classList.add("bad"); msg("El RUT no es válido, revisa el dígito verificador", "var(--err)"); return false; }
   if (!ok){ msg("Faltan campos obligatorios", "var(--err)"); return false; }
   if (firmas.sigA.vacia() || firmas.sigF.vacia()){ msg("Faltan las firmas", "var(--err)"); return false; }
@@ -319,7 +346,7 @@ $("f").addEventListener("submit", async e => {
 $("otraVez").onclick = () => ultimoPDF && compartir();
 $("nuevo").onclick = () => {
   if (!confirmarNuevo()) return;
-  CAMPOS.forEach(k => { if (!["funcionario","agencia_area"].includes(k)) $(k).value = ""; });
+  CAMPOS.forEach(k => { if (!["funcionario","agencia_area"].includes(k)) $(k).value = ""; }); pintarChips();
   $("fecha").value = hoy(); geo = null; $("gpsInfo").textContent = "UTM WGS84 huso 18 Sur"; $("gpsBtn").textContent = "📍 Tomar coordenadas";
   firmas.sigA.borrar(); firmas.sigF.borrar(); ultimoPDF = null; $("otraVez").disabled = true; msg(""); window.scrollTo(0,0);
 };
